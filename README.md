@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="RepoAnalyzer logo" width="88">
+
 <img src="assets/hero.svg" alt="RepoAnalyzer turns source files into a repo-knowledge folder that any AI assistant can read" width="100%">
 
 <p>
@@ -9,7 +11,14 @@
   <img alt="Languages" src="https://img.shields.io/badge/languages-~20%20%2B%20fallbacks-64748b?style=flat-square">
 </p>
 
-**[Install](#install)** · **[Quick start](#quick-start)** · **[Commands](#command-reference)** · **[Uninstall](#uninstall)** · **[FAQ](#faq)**
+<p>
+  <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-d97757?style=for-the-badge&logo=claude&logoColor=white">
+  <img alt="GitHub Copilot" src="https://img.shields.io/badge/GitHub%20Copilot-24292f?style=for-the-badge&logo=githubcopilot&logoColor=white">
+  <img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-1a73e8?style=for-the-badge&logo=google&logoColor=white">
+  <img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-0066b8?style=for-the-badge&logo=vscodium&logoColor=white">
+</p>
+
+**[Website](https://repo-analyzer.revvlabs.in)** · **[Install](#install)** · **[Quick start](#quick-start)** · **[Examples](#try-asking)** · **[Commands](#command-reference)** · **[Uninstall](#uninstall)** · **[FAQ](#faq)**
 
 </div>
 
@@ -106,6 +115,17 @@ Already have a `repo-knowledge/` folder? Any assistant can use it without instal
 
 Where slash commands are supported, `/repo-analyze` does the same.
 
+## Try asking
+
+| You want to | Ask |
+|---|---|
+| Find something | Where is authentication handled? |
+| Understand a path | Trace a login request from route to database. |
+| Check the risk | What breaks if I change the `User` model? |
+| Plan work | Plan how to add rate limiting. |
+| Onboard someone | Explain this project to a new developer. |
+| Stay current | Update the repo knowledge. |
+
 ## Command reference
 
 Without slash commands, say what you want ("update the repo knowledge", "what breaks if I change X?").
@@ -189,6 +209,24 @@ Because it is plain Markdown, any assistant can use it: point it at `repo-knowle
 
 **Upgrading from 2.x:** the folder used to be `.claude/repo-knowledge/`. Version 3 moves it to `repo-knowledge/` the next time you run it, with no re-analysis.
 
+<details>
+<summary><b>See a sample <code>index.md</code></b> (from a small to-do API)</summary>
+
+```markdown
+Schema version: 3
+Store status: COMPLETE
+Repo class: APPLICATION
+
+## Quick Reference
+Q: How is the app started?
+A: src/server.js. Run: npm start.
+
+## Invariants & Gotchas
+- ids are items.length + 1: adding delete creates duplicates (src/todos.js:3)
+```
+
+</details>
+
 ## Permissions & security
 
 - Analysis writes only inside `repo-knowledge/`. It does not create `.claude/`, `CLAUDE.md`, or `AGENTS.md`, and does not change your assistant settings.
@@ -227,6 +265,16 @@ No. Most questions need only `index.md` (kept under about 800 tokens). Symbol lo
 | Claude web or desktop | **Customize > Skills**, remove `repo-analyze` | same |
 
 To also remove the Claude marketplace entry: `claude plugin marketplace remove repo-analyze`. Uninstalling keeps `repo-knowledge/`; delete it yourself if you no longer want it.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `/repo-analyze` is not recognized | Restart the tool. Or ask in plain language: "analyze this repository". |
+| Installer says `'code' not found` | In VS Code, run **Shell Command: Install 'code' command in PATH**. |
+| Installer says no file in the latest release | Check your connection. GitHub limits anonymous requests, so try again later. |
+| `--marketplace` is not recognized | Use the `/plugin` commands under **Other ways to install**. |
+| The answers look out of date | Ask your assistant to update the repo knowledge, or to rebuild it. |
 
 ## Contributing
 
