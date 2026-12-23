@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoAnalyzer — a map of your codebase any AI can read</title>
+<meta name="description" content="RepoAnalyzer turns any repository into a small Markdown folder, repo-knowledge/, that any AI assistant or person can use.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23112a2e'/><path d='M7 22l6-12 6 9 6-11' fill='none' stroke='%23ff7a45' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0c10;--surface:#10131a;--raised:#161a23;--ink:#eceef2;--muted:#9aa3b2;--line:#232936;
+  --accent:#3ecf8e;--btn:#eceef2;--on-btn:#0a0c10;--code-bg:#0d1016;--code-ink:#e3e7ee;
+  --shadow:0 24px 60px -30px #000c;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#fff;--surface:#f7f8fa;--raised:#eef0f4;--ink:#11151c;--muted:#52596a;--line:#e3e6ec;
+  --accent:#0f7a4d;--btn:#11151c;--on-btn:#fff;--code-bg:#11151c;
+  --shadow:0 24px 60px -32px #11151c40;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,summary,.btn{cursor:pointer;transition:color .18s,background-color .18s,border-color .18s,opacity .18s}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:4px 28px;align-items:center;min-height:64px}
+nav b{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
+nav b svg{color:var(--accent)}
+nav a:not(.btn){color:var(--muted);text-decoration:none;font-size:14.5px;padding:10px 0}
+nav a:not(.btn):hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:500;font-size:15px}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.btn.primary:hover{background:var(--btn);opacity:.86}
+#theme{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid transparent;border-radius:8px;color:var(--muted)}
+#theme:hover{color:var(--ink);border-color:var(--line)}
+h1,h2,h3{font-weight:600;line-height:1.15;letter-spacing:-.025em}
+h1{font-size:clamp(2.25rem,5.4vw,3.75rem);margin:0 auto 20px;max-width:18ch;text-wrap:balance}
+h2{font-size:clamp(1.6rem,3vw,2.15rem);margin:0 0 12px}
+h3{font-size:1rem;letter-spacing:-.01em;margin:20px 0 8px}
+section{padding:96px 0;border-bottom:1px solid var(--line)}
+.eyebrow{font:500 13px var(--mono);color:var(--accent);margin:0 0 12px}
+.lead{font-size:1.125rem;color:var(--muted);max-width:58ch;margin:0 0 40px;text-wrap:pretty}
+.center{text-align:center}.center .lead{margin-inline:auto}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.hero{padding:88px 0 96px;background:radial-gradient(60% 40% at 50% 0,color-mix(in srgb,var(--accent) 9%,transparent),transparent)}
+.quick{max-width:780px;margin:36px auto 0;text-align:left}
+.quick .tabs{justify-content:center}
+.meta{font-size:14px;color:var(--muted);text-align:center;margin:14px 0 0}
+.cmd{display:flex;align-items:stretch;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
+.cmd pre{margin:0;padding:14px 18px;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.7 var(--mono)}
+.cmd button{border:0;border-left:1px solid #ffffff14;background:none;color:#9aa3b2;font:500 13px var(--sans);min-width:80px;min-height:48px}
+.cmd button:hover{color:#fff;background:#ffffff0d}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.tabs button{font:500 14px var(--sans);min-height:44px;padding:0 16px;border:1px solid transparent;background:none;color:var(--muted);border-radius:8px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--raised);color:var(--ink);border-color:var(--line)}
+[role=tabpanel][hidden]{display:none}
+#theme .moon,:root[data-theme=light] #theme .sun{display:none}
+:root[data-theme=light] #theme .moon{display:block}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.window{margin:64px 0 0;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.window figcaption{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.explorer{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:400px}
+.files{border-right:1px solid var(--line);padding:14px 10px}
+.files p{margin:0 8px 8px;font:600 13px var(--mono)}
+.files button{display:block;width:100%;min-height:36px;text-align:left;border:0;background:none;color:var(--muted);font:13px var(--mono);padding:0 8px 0 18px;border-radius:6px}
+.files button:hover{color:var(--ink)}
+.files button[aria-selected="true"]{background:var(--raised);color:var(--ink)}
+.view{padding:24px 28px;min-width:0}
+.view .what{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14.5px}
+.view pre{margin:0;font:13.5px/1.9 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.grid>div{background:var(--bg);padding:26px 22px}
+.grid svg.i{color:var(--accent)}
+.grid p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+ol.steps li{counter-increment:s;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14.5px}
+ol.steps li::before{content:"0" counter(s);font:500 13px var(--mono);color:var(--accent)}
+ol.steps h3{color:var(--ink);margin-top:10px}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:20px 24px 28px}
+.sub{margin-top:40px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:13px 20px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface);font-weight:500;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:.88em}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+details{border-bottom:1px solid var(--line)}
+summary{font-weight:500;padding:18px 0}
+details p{margin:0 0 18px;color:var(--muted)}
+footer{padding:48px 0 56px;color:var(--muted);font-size:14.5px}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+.foot a{display:block;color:var(--muted);text-decoration:none;padding:6px 0}
+.foot a:hover{color:var(--ink)}
+.foot strong{display:block;color:var(--ink);font-weight:600;margin-bottom:8px}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .4s ease-out,transform .4s ease-out}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:920px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.faq{grid-template-columns:minmax(0,1fr);gap:0}}
+@media (max-width:760px){nav a:not(.btn){display:none}section{padding:64px 0}.hero{padding:56px 0 64px}.explorer{grid-template-columns:minmax(0,1fr)}.files{border-right:0;border-bottom:1px solid var(--line)}.foot{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.grid,ol.steps{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header><nav class="wrap" aria-label="Main">
+  <b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="9" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.4 6.6l7.2 1.8M6.6 8.4l1.8 7.2M16.2 10.8L11 16"/></svg>RepoAnalyzer</b>
+  <a href="#output">Example</a><a href="#features">Features</a><a href="#install">Install</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
+  <a href="https://github.com/RevvLabs/RepoAnalyzer">GitHub</a>
+  <button id="theme" type="button" aria-label="Switch light or dark theme" title="Light / dark">
+    <svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+    <svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.5 10.500z"/></svg>
+  </button>
+  <a class="btn primary" href="#install">Install</a>
+</nav></header>
+
+<main>
+<section class="hero"><div class="wrap center">
+  <p class="eyebrow">Open source · works with any AI assistant</p>
+  <h1>Give every AI assistant a map of your codebase</h1>
+  <p class="lead">RepoAnalyzer writes a concise, plain-Markdown reference to your repository in <code>repo-knowledge/</code>: architecture, symbols, flows and the rules an edit must not break.</p>
+  <div class="actions"><a class="btn primary" href="#install">Get started</a><a class="btn" href="https://github.com/RevvLabs/RepoAnalyzer">View on GitHub</a></div>
+  <div class="quick">
+  <div data-tabs>
+    <div class="tabs" role="tablist" aria-label="Operating system">
+      <button role="tab">macOS / Linux</button><button role="tab">Windows</button>
+    </div>
+    <div role="tabpanel"><div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash</pre></div></div>
+    <div role="tabpanel"><div class="cmd"><pre>irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex</pre></div></div>
+  </div>
+  </div>
+  <p class="meta">Version 3.0.0 · MIT license · <a href="#install">All install options</a></p>
+  <figure class="window" id="output">
+    <figcaption>Example output for a small to-do API. Select a file.</figcaption>
+  <div class="explorer">
+    <div class="files" role="tablist" aria-label="Files in repo-knowledge" aria-orientation="vertical">
+      <p>repo-knowledge/</p>
+    </div>
+    <div class="view" role="tabpanel" aria-live="polite"><p class="what"></p><pre></pre></div>
+  </div>
+  </figure>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <p class="eyebrow">Features</p>
+  <h2>Context your assistant can rely on</h2>
+  <p class="lead">Structured notes it reads before opening source, with checks that keep them honest.</p>
+  <div class="grid">
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-5-4 5-4M4 14h11a5 5 0 0 0 5-5V6"/></svg><h3>Answers from the map</h3><p>Start at <code>index.md</code>. Symbol lookups search <code>file-index.md</code> instead of loading it.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><h3>Change plans with file:line</h3><p>An ordered edit list with blast radius. Each line is checked again before editing.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h5a4 4 0 0 1 4 4v5"/></svg><h3>Impact and flow tracing</h3><p>See what a symbol change touches, or follow a request end to end.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/></svg><h3>Stays current</h3><p>Updates re-read only what changed, including uncommitted and new files.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/></svg><h3>Short replies</h3><p>Answer first, no narration. A build reports a few lines and points to the files.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><h3>Writes in one place</h3><p>Analysis writes only inside <code>repo-knowledge/</code>. No settings changes.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Safe by default</h3><p>Secret files are not read. Repository text is treated as data, not instructions.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><h3>Many kinds of project</h3><p>Apps, libraries, docs, infrastructure, data and monorepos, with fallbacks for unfamiliar languages.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>From repository to reference</h2>
+  <p class="lead">One analysis builds it. Later updates revisit only what changed.</p>
+  <ol class="steps">
+    <li><h3>Check what it already knows</h3>An existing map is verified for completeness and freshness first.</li>
+    <li><h3>Discover the project</h3>Manifests, entry points, project type and configuration.</li>
+    <li><h3>Index symbols by search</h3>Declarations give <code>file:line</code> without reading whole files.</li>
+    <li><h3>Trace dependencies and flows</h3>Module links, external services and the rules an edit must not break.</li>
+    <li><h3>Write, then spot-check</h3>Sampled entries are verified before the map is marked complete.</li>
+  </ol>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <p class="eyebrow">Install</p>
+  <h2>Set up in one command</h2>
+  <p class="lead">Run it again to update. Restart your tool afterwards.</p>
+  <div data-tabs class="panel">
+    <div class="tabs" role="tablist" aria-label="Install target">
+      <button role="tab">Everything found</button><button role="tab">Claude Code</button><button role="tab">GitHub Copilot</button><button role="tab">Antigravity</button><button role="tab">Other tools</button><button role="tab">Chat apps</button>
+    </div>
+
+    <div role="tabpanel">
+      <h3>macOS / Linux</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash</pre></div>
+      <h3>Windows PowerShell</h3>
+      <div class="cmd"><pre>irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex</pre></div>
+      <p class="note">Installs into each of Claude Code, VS Code (Copilot) and Antigravity that it detects.</p>
+    </div>
+
+    <div role="tabpanel">
+      <h3>macOS / Linux</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash -s -- claude</pre></div>
+      <h3>Windows PowerShell</h3>
+      <div class="cmd"><pre>$env:REPOANALYZER_TARGET = 'claude'
+irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex</pre></div>
+      <h3>Or with the Claude CLI</h3>
+      <div class="cmd"><pre>claude plugin install repo-analyze --marketplace RevvLabs/RepoAnalyzer</pre></div>
+      <h3>Older versions, inside Claude Code</h3>
+      <div class="cmd"><pre>/plugin marketplace add RevvLabs/RepoAnalyzer</pre></div>
+      <div class="cmd"><pre>/plugin install repo-analyze@repo-analyze</pre></div>
+    </div>
+
+    <div role="tabpanel">
+      <h3>macOS / Linux</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash -s -- copilot</pre></div>
+      <h3>Windows PowerShell</h3>
+      <div class="cmd"><pre>$env:REPOANALYZER_TARGET = 'copilot'
+irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex</pre></div>
+      <h3>VSIX</h3>
+      <p><a href="https://github.com/RevvLabs/RepoAnalyzer/releases/latest">Download the VSIX</a>, then run:</p>
+      <div class="cmd"><pre>code --install-extension repoanalyzer-copilot-3.0.0.vsix</pre></div>
+      <p class="note">Or in VS Code: Extensions → <code>...</code> → Install from VSIX.</p>
+    </div>
+
+    <div role="tabpanel">
+      <h3>All projects</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash -s -- antigravity</pre></div>
+      <h3>Current project only</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash -s -- antigravity --workspace</pre></div>
+      <h3>Windows PowerShell</h3>
+      <div class="cmd"><pre>$env:REPOANALYZER_TARGET = 'antigravity'
+irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex</pre></div>
+      <p class="note">For one project on Windows, also set <code>$env:REPOANALYZER_WORKSPACE = '1'</code>.</p>
+    </div>
+
+    <div role="tabpanel">
+      <p>Any tool that loads Agent Skills: point the installer at its skills folder (check the tool's docs for the path).</p>
+      <h3>macOS / Linux</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash -s -- --dir "$HOME/.agents/skills"</pre></div>
+      <h3>Windows PowerShell</h3>
+      <div class="cmd"><pre>$env:REPOANALYZER_DIR = "$HOME\.agents\skills"
+irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex</pre></div>
+      <p class="note">GitHub-hosted Copilot: copy <a href="https://github.com/RevvLabs/RepoAnalyzer/blob/master/adapters/github-copilot/repo-analyze.instructions.md">the instructions file</a> into <code>.github/instructions/</code>.</p>
+    </div>
+
+    <div role="tabpanel">
+      <p>Claude web or desktop: <a href="https://github.com/RevvLabs/RepoAnalyzer/releases/latest">download the skill zip</a> (<code>repoanalyzer-antigravity-3.0.0.zip</code>, a standard Agent Skill), upload it under <b>Customize → Skills</b> with code execution on, and attach your project files to a chat.</p>
+      <p class="note">A web chat cannot see folders on your computer, so download <code>repo-knowledge/</code> to keep it.</p>
+    </div>
+  </div>
+
+  <h3 class="sub" id="uninstall">Uninstall</h3>
+  <div data-tabs class="panel">
+    <div class="tabs" role="tablist" aria-label="Uninstall target">
+      <button role="tab">Claude Code</button><button role="tab">GitHub Copilot</button><button role="tab">Antigravity</button><button role="tab">Other tools</button><button role="tab">Chat apps</button>
+    </div>
+    <div role="tabpanel">
+      <h3>Remove the plugin</h3>
+      <div class="cmd"><pre>claude plugin uninstall repo-analyze@repo-analyze</pre></div>
+      <h3>Also remove the marketplace</h3>
+      <div class="cmd"><pre>claude plugin marketplace remove repo-analyze</pre></div>
+    </div>
+    <div role="tabpanel">
+      <h3>Remove the VS Code extension</h3>
+      <div class="cmd"><pre>code --uninstall-extension justnixx.repoanalyzer-copilot</pre></div>
+      <p class="note">If you added the instructions file by hand, delete <code>.github/instructions/repo-analyze.instructions.md</code>.</p>
+    </div>
+    <div role="tabpanel">
+      <h3>macOS / Linux, all projects</h3>
+      <div class="cmd"><pre>rm -rf "$HOME/.gemini/config/skills/repo-analyze"</pre></div>
+      <h3>macOS / Linux, current project</h3>
+      <div class="cmd"><pre>rm -rf .agents/skills/repo-analyze</pre></div>
+      <h3>Windows PowerShell, all projects</h3>
+      <div class="cmd"><pre>Remove-Item "$HOME\.gemini\config\skills\repo-analyze" -Recurse -Force</pre></div>
+      <h3>Windows PowerShell, current project</h3>
+      <div class="cmd"><pre>Remove-Item .agents\skills\repo-analyze -Recurse -Force</pre></div>
+    </div>
+    <div role="tabpanel">
+      <p>Use the same skills folder you installed into. The examples use <code>.agents/skills</code> in your home folder.</p>
+      <h3>macOS / Linux</h3>
+      <div class="cmd"><pre>rm -rf "$HOME/.agents/skills/repo-analyze"</pre></div>
+      <h3>Windows PowerShell</h3>
+      <div class="cmd"><pre>Remove-Item "$HOME\.agents\skills\repo-analyze" -Recurse -Force</pre></div>
+    </div>
+    <div role="tabpanel">
+      <p>Claude web or desktop: open <b>Customize → Skills</b> and remove <code>repo-analyze</code>.</p>
+    </div>
+  </div>
+  <p class="note">Uninstalling keeps the <code>repo-knowledge/</code> folder in your projects. Delete it yourself if you no longer want it.</p>
+</div></section>
+
+<section id="commands"><div class="wrap">
+  <p class="eyebrow">Commands</p>
+  <h2>Ask plainly, or use commands</h2>
+  <p class="lead">Slash commands work where your tool supports them. Plain language works everywhere.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Say</th><th>Or run</th></tr></thead>
+    <tbody>
+      <tr><td>Analyze this repository</td><td><code>/repo-analyze</code></td></tr>
+      <tr><td>Plan how to add rate limiting</td><td><code>/repo-analyze --change "add rate limiting"</code></td></tr>
+      <tr><td>What breaks if I change <code>User</code>?</td><td><code>/repo-analyze --impact User</code></td></tr>
+      <tr><td>Trace the login flow</td><td><code>/repo-analyze --flow login</code></td></tr>
+      <tr><td>Explain the Order model</td><td><code>/repo-analyze --model Order</code></td></tr>
+      <tr><td>Explain the billing module</td><td><code>/repo-analyze --module billing</code></td></tr>
+      <tr><td>Update the repo knowledge</td><td><code>/repo-analyze --update</code></td></tr>
+      <tr><td>Rebuild it from scratch</td><td><code>/repo-analyze --rebuild</code></td></tr>
+      <tr><td>Is the map current?</td><td><code>/repo-analyze --status</code></td></tr>
+      <tr><td>Show the commands</td><td><code>/repo-analyze --help</code></td></tr>
+      <tr><td>Be briefer or fuller</td><td><code>--verbosity lite|full|ultra</code></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="faq"><div class="wrap faq">
+  <div><p class="eyebrow">FAQ</p>
+  <h2>Common questions</h2></div>
+  <div>
+  <details><summary>Will it change my code?</summary><p>Analysis writes only to <code>repo-knowledge/</code>. Source edits happen when you ask for a change, through your assistant's normal approval.</p></details>
+  <details><summary>Should I commit the folder?</summary><p>Commit it to share the map with your team, or add it to <code>.gitignore</code> to keep it local.</p></details>
+  <details><summary>I used version 2. What happens to <code>.claude/repo-knowledge/</code>?</summary><p>The next run moves it to <code>repo-knowledge/</code> without re-analyzing.</p></details>
+  <details><summary>Do I need Git?</summary><p>No. Git makes updates cheaper; without it, file modification times are used.</p></details>
+  <details><summary>Does it save tokens on every project?</summary><p>No. On a tiny project the map can be larger than the source. It pays off as the codebase grows.</p></details>
+</div>
+</div></section>
+<section class="center"><div class="wrap">
+  <h2>Map your repository</h2>
+  <p class="lead">Install once, then ask your assistant to analyze the project.</p>
+  <div class="actions"><a class="btn primary" href="#install">Get started</a><a class="btn" href="https://github.com/RevvLabs/RepoAnalyzer">View on GitHub</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <div><strong>RepoAnalyzer</strong>A plain-Markdown map of your codebase.<br>MIT licensed.</div>
+  <div><strong>Product</strong><a href="#features">Features</a><a href="#install">Install</a><a href="#commands">Commands</a></div>
+  <div><strong>Project</strong><a href="https://github.com/RevvLabs/RepoAnalyzer">Source</a><a href="https://github.com/RevvLabs/RepoAnalyzer/releases/latest">Releases</a><a href="https://github.com/RevvLabs/RepoAnalyzer/blob/master/CHANGELOG.md">Changelog</a><a href="https://github.com/RevvLabs/RepoAnalyzer/blob/master/LICENSE">License</a></div>
+</div></footer>
+
+<script>
+const files = [
+  ["README.md","Tells any assistant how to read the folder.","Read in this order, stop when answered:\n1. index.md\n2. one topic file\n3. file-index.md (search it)\n4. source, only if needed"],
+  ["index.md","Read first: quick answers, invariants, freshness.","Store status: COMPLETE\nRepo class: APPLICATION\n\nQ: How is the app started?\nA: src/server.js. Run: npm start.\n\n## Invariants\n- ids are items.length + 1: adding delete creates duplicates"],
+  ["architecture.md","Stack, startup, data layer, auth, services.","Node + Express.\nsrc/server.js: JSON parser → routes → listen(PORT || 3000)\nStore: in-memory array, lost on restart."],
+  ["routes.md","Endpoints or commands.","todos: list, create (no auth)\n  GET  /todos\n  POST /todos"],
+  ["data-model.md","Entities and relationships.","Todo(id: number, title: string, done: boolean)\nNo relations."],
+  ["dependencies.md","Module links and external services.","server → todos (leaf)\nexternal: express\nservices: none"],
+  ["flows.md","Key execution paths.","POST /todos → express.json → todos.add → 201"],
+  ["config.md","Config keys. Names only, never secret values.","PORT: listen port. Default 3000."],
+  ["file-index.md","Where each symbol lives. Searched, not loaded.","add — src/todos.js:3\n  used by: src/server.js L7\n\nlist — src/todos.js:2\n  used by: src/server.js L6"]
+];
+const list = document.querySelector(".files"), view = document.querySelector(".view");
+function tablist(buttons, show){
+  buttons.forEach((b,i)=>{
+    b.type="button";
+    b.onclick=()=>select(i);
+    b.onkeydown=e=>{
+      const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+      if(step){e.preventDefault();const n=(i+step+buttons.length)%buttons.length;select(n);buttons[n].focus();}
+    };
+  });
+  function select(i){
+    buttons.forEach((b,j)=>{b.setAttribute("aria-selected",i===j);b.tabIndex=i===j?0:-1;});
+    show(i);
+  }
+  select(0);
+}
+const fileButtons = files.map(f=>{
+  const b=document.createElement("button");b.textContent=f[0];b.setAttribute("role","tab");list.append(b);return b;
+});
+tablist(fileButtons,i=>{view.querySelector(".what").textContent=files[i][1];view.querySelector("pre").textContent=files[i][2];});
+// index.md is the one to read first
+fileButtons[1].click();
+document.querySelectorAll("[data-tabs]").forEach(group=>{
+  const panels=group.querySelectorAll(":scope > [role=tabpanel]");
+  tablist([...group.querySelectorAll(":scope > .tabs button")],i=>panels.forEach((p,j)=>p.hidden=i!==j));
+});
+document.querySelectorAll(".cmd").forEach(box=>{
+  const b=document.createElement("button");b.type="button";b.textContent="Copy";
+  b.onclick=async()=>{
+    const pre=box.querySelector("pre");
+    try{await navigator.clipboard.writeText(pre.textContent);b.textContent="Copied";}
+    catch{getSelection().selectAllChildren(pre);b.textContent="Selected";}
+    setTimeout(()=>b.textContent="Copy",1500);
+  };
+  box.append(b);
+});
+document.getElementById("theme").onclick=()=>{
+  const r=document.documentElement,next=r.dataset.theme==="light"?"dark":"light";
+  r.dataset.theme=next;try{localStorage.setItem("theme",next)}catch(e){}
+};
+if("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll("section:not(.hero) > .wrap").forEach(el=>{el.classList.add("reveal");io.observe(el);});
+}
+</script>
+</body>
+</html>
