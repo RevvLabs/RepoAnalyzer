@@ -7,6 +7,9 @@ CONTRIBUTING.md
 install.sh
 install.ps1
 scripts/**
+README.md
+assets/**
+docs/**
 .gitignore
 CHANGELOG.md
 plugins/repo-analyze/.claude-plugin/**

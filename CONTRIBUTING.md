@@ -33,7 +33,7 @@ Thanks for your interest in improving **RepoAnalyzer**! Issues and pull requests
 Build the Copilot package and install it in VS Code:
 
 ```powershell
-npx @vscode/vsce package
+npx @vscode/vsce package --readme-path VSIX_README.md
 code --install-extension .\repoanalyzer-copilot-3.0.0.vsix
 ```
 

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="RepoAnalyzer turns source files into a repo-knowledge folder that any AI assistant can read">
+<style>.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.flow{stroke-dasharray:5 9;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.row{animation:glow 8s ease-in-out infinite}@keyframes glow{0%,14%,100%{opacity:.55}5%{opacity:1}}</style>
+<rect width="960" height="420" rx="18" fill="#0a0c10"/>
+<text x="480" y="58" class="s" font-size="34" fill="#ffffff" text-anchor="middle" font-weight="700">RepoAnalyzer</text>
+<text x="480" y="88" class="s" font-size="16" fill="#9aa3b2" text-anchor="middle">Give every AI assistant a map of your codebase</text>
+<rect x="40" y="130" width="220" height="250" rx="12" fill="#11141c" stroke="#252b38"/>
+<text x="60" y="160" class="m" font-size="13" fill="#9aa3b2" >your repository</text>
+<text x="60" y="194" class="m" font-size="14" fill="#e6e9ef" >src/server.js</text>
+<text x="60" y="226" class="m" font-size="14" fill="#e6e9ef" >src/auth/</text>
+<text x="60" y="258" class="m" font-size="14" fill="#e6e9ef" >src/models/</text>
+<text x="60" y="290" class="m" font-size="14" fill="#e6e9ef" >config/</text>
+<text x="60" y="322" class="m" font-size="14" fill="#e6e9ef" >tests/</text>
+<text x="60" y="354" class="m" font-size="14" fill="#e6e9ef" >package.json</text>
+<rect x="360" y="116" width="240" height="278" rx="12" fill="#11141c" stroke="#3ecf8e"/>
+<text x="380" y="148" class="m" font-size="15" fill="#3ecf8e" font-weight="700">repo-knowledge/</text>
+<g class="row" style="animation-delay:0s"><text x="382" y="180" class="m" font-size="14" fill="#e6e9ef" >index.md</text></g>
+<g class="row" style="animation-delay:1s"><text x="382" y="207" class="m" font-size="14" fill="#e6e9ef" >architecture.md</text></g>
+<g class="row" style="animation-delay:2s"><text x="382" y="234" class="m" font-size="14" fill="#e6e9ef" >routes.md</text></g>
+<g class="row" style="animation-delay:3s"><text x="382" y="261" class="m" font-size="14" fill="#e6e9ef" >data-model.md</text></g>
+<g class="row" style="animation-delay:4s"><text x="382" y="288" class="m" font-size="14" fill="#e6e9ef" >dependencies.md</text></g>
+<g class="row" style="animation-delay:5s"><text x="382" y="315" class="m" font-size="14" fill="#e6e9ef" >flows.md</text></g>
+<g class="row" style="animation-delay:6s"><text x="382" y="342" class="m" font-size="14" fill="#e6e9ef" >config.md</text></g>
+<g class="row" style="animation-delay:7s"><text x="382" y="369" class="m" font-size="14" fill="#e6e9ef" >file-index.md</text></g>
+<rect x="700" y="130" width="220" height="250" rx="12" fill="#11141c" stroke="#252b38"/>
+<text x="720" y="160" class="m" font-size="13" fill="#9aa3b2" >any assistant</text>
+<rect x="716" y="178" width="188" height="30" rx="7" fill="#171b25"/>
+<text x="728" y="198" class="s" font-size="13.5" fill="#e6e9ef" >Claude Code</text>
+<rect x="716" y="217" width="188" height="30" rx="7" fill="#171b25"/>
+<text x="728" y="237" class="s" font-size="13.5" fill="#e6e9ef" >GitHub Copilot</text>
+<rect x="716" y="256" width="188" height="30" rx="7" fill="#171b25"/>
+<text x="728" y="276" class="s" font-size="13.5" fill="#e6e9ef" >Antigravity</text>
+<rect x="716" y="295" width="188" height="30" rx="7" fill="#171b25"/>
+<text x="728" y="315" class="s" font-size="13.5" fill="#e6e9ef" >Agent Skills tools</text>
+<rect x="716" y="334" width="188" height="30" rx="7" fill="#171b25"/>
+<text x="728" y="354" class="s" font-size="13.5" fill="#e6e9ef" >Chat apps</text>
+<path class="flow" d="M262 255H358" stroke="#3ecf8e" stroke-width="2" fill="none"/><path d="M349 249l9 6-9 6" stroke="#3ecf8e" stroke-width="2" fill="none"/>
+<path class="flow" d="M602 255H698" stroke="#3ecf8e" stroke-width="2" fill="none"/><path d="M689 249l9 6-9 6" stroke="#3ecf8e" stroke-width="2" fill="none"/>
+</svg>

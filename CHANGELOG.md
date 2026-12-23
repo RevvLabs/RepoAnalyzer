@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Redesigned README with animated diagrams and uninstall steps for every target; the VS Code extension ships its own short README.
+
 ## [3.0.0]
 
 ### Changed

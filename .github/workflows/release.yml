@@ -86,7 +86,7 @@ jobs:
           echo "created=true" >> "$GITHUB_OUTPUT"
 
       - name: Build Copilot VSIX
-        run: npx --yes @vscode/vsce package --no-dependencies --out "repoanalyzer-copilot-${{ steps.version.outputs.version }}.vsix"
+        run: npx --yes @vscode/vsce package --no-dependencies --readme-path VSIX_README.md --out "repoanalyzer-copilot-${{ steps.version.outputs.version }}.vsix"
 
       - name: Build Antigravity skill archive
         shell: bash

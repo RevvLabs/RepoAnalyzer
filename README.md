@@ -1,63 +1,27 @@
-# RepoAnalyzer
+<div align="center">
 
-> Turns **any repository, in any language**, into a small folder of Markdown, `repo-knowledge/`, that **any AI assistant or person** can use to understand the code and change it safely, without re-reading the source every time.
+<img src="assets/hero.svg" alt="RepoAnalyzer turns source files into a repo-knowledge folder that any AI assistant can read" width="100%">
 
-<p align="left">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.0.0-blue">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Works with any AI assistant" src="https://img.shields.io/badge/works%20with-any%20AI%20assistant-8A2BE2">
-  <img alt="Languages" src="https://img.shields.io/badge/languages-~20%20%2B%20fallbacks-orange">
+<p>
+  <a href="https://github.com/RevvLabs/RepoAnalyzer/releases/latest"><img alt="Version" src="https://img.shields.io/badge/version-3.0.0-3ecf8e?style=flat-square"></a>
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-3ecf8e?style=flat-square">
+  <img alt="Works with any AI assistant" src="https://img.shields.io/badge/works%20with-any%20AI%20assistant-8b5cf6?style=flat-square">
+  <img alt="Languages" src="https://img.shields.io/badge/languages-~20%20%2B%20fallbacks-64748b?style=flat-square">
 </p>
 
----
+**[Install](#install)** · **[Quick start](#quick-start)** · **[Commands](#command-reference)** · **[Uninstall](#uninstall)** · **[FAQ](#faq)**
 
-## Table of contents
+</div>
 
-- [Why](#why)
-- [Use it now, with any assistant](#use-it-now-with-any-assistant)
-- [Install](#install)
-- [Other ways to install](#other-ways-to-install)
-- [Uninstall](#uninstall)
-- [Quick start](#quick-start)
-- [Command reference](#command-reference)
-- [Features](#features)
-- [Requirements](#requirements)
-- [How it works](#how-it-works)
-- [What gets generated](#what-gets-generated)
-- [Permissions & security](#permissions--security)
-- [FAQ](#faq)
-- [Contributing](#contributing)
-- [License](#license)
+RepoAnalyzer turns a repository into a small folder of Markdown, `repo-knowledge/`: architecture, symbols with `file:line`, flows, and the rules an edit must not break. Any AI assistant or person can read it before opening source.
 
----
+<img src="assets/session.svg" alt="Example session: analyze the repository, then ask where data lives and how to change it" width="100%">
 
 ## Why
 
-Every time an AI assistant works in a large codebase, it re-reads source files to rebuild context — burning tokens and time, and still missing cross-file coupling. RepoAnalyzer solves this once: it performs a deep, structured pass over the repository and writes a compressed **knowledge graph** to `repo-knowledge/`. From then on, questions, impact assessments, and edit plans are answered from that graph instead of re-scanning the source.
-
-The result: cheaper answers, fewer mistakes, and edit plans precise enough to be safe.
-
-## Use it now, with any assistant
-
-No install. Paste this into any AI coding assistant that can run `curl`:
-
-```text
-Use curl to read https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/plugins/repo-analyze/skills/repo-analyze/SKILL.md
-and follow it to analyze this repository. Fetch the workflows/, references/ and templates/ files it
-mentions from the same base URL. Do not install anything or change my settings.
-```
-
-Only `repo-knowledge/` is written. Ask in plain language from then on. Replace `master` with `v3.0.0` in the URL to pin a release.
-
-Already have a `repo-knowledge/` folder? Any assistant can use it, without this skill:
-
-```text
-Read repo-knowledge/README.md and use that folder to answer questions about this repository.
-```
+Assistants rebuild context by re-reading source in every new session, and can miss links between files. RepoAnalyzer writes that context down once and keeps it up to date. It helps most on larger codebases; on a tiny project the folder can be bigger than the code.
 
 ## Install
-
-Installing adds a reusable skill (and a `/repo-analyze` command where the tool supports one).
 
 **macOS / Linux**
 
@@ -71,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/instal
 irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex
 ```
 
-It installs into each tool it detects: Antigravity, Claude Code, and VS Code with GitHub Copilot. Restart the tool afterwards. Run the same command again to update. No cloning needed; read [install.sh](install.sh) or [install.ps1](install.ps1) first if you like.
+Installs into Claude Code, VS Code with GitHub Copilot, and Antigravity, whichever it finds. Restart the tool afterwards. Run the same command to update.
 
 ### Choose a target
 
@@ -92,7 +56,8 @@ curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/instal
 
 Check your tool's documentation for its skills folder.
 
-## Other ways to install
+<details>
+<summary><b>Other ways to install</b>: VSIX, skill zip, chat apps, Claude plugin</summary>
 
 ### VS Code (VSIX)
 
@@ -124,15 +89,7 @@ Older versions, inside Claude Code:
 /plugin install repo-analyze@repo-analyze
 ```
 
-## Uninstall
-
-| Tool | Command |
-|---|---|
-| Antigravity or any skills folder | delete the `repo-analyze` folder inside it |
-| Claude Code | `claude plugin uninstall repo-analyze@repo-analyze` |
-| GitHub Copilot | `code --uninstall-extension justnixx.repoanalyzer-copilot` |
-
-Uninstalling does not delete `repo-knowledge/`. Remove that directory separately if you no longer want the graph.
+</details>
 
 ## Quick start
 
@@ -144,6 +101,8 @@ Where is authentication handled?
 What would I need to change to add a new API endpoint?
 Plan how to add rate limiting to the public API.
 ```
+
+Already have a `repo-knowledge/` folder? Any assistant can use it without installing: ask it to read `repo-knowledge/README.md`.
 
 Where slash commands are supported, `/repo-analyze` does the same.
 
@@ -173,7 +132,7 @@ Replies are short by design: answer first, no filler, no narration. A build repo
 ## Features
 
 - **One-time analysis** builds `repo-knowledge/`: a compressed architecture map, an exact `file:line` symbol index, change-propagation chains, execution flows, a configuration map, a data model, and documented invariants.
-- **Low-cost answers** drawn from the graph instead of re-reading source files.
+- **Answers from the folder first**, opening source only when needed.
 - **Precise edit planning** — `--change <intent>` produces a verified, ordered `file:line` plan with **blast-radius classification** and **verify-before-edit**, so it never edits a stale line.
 - **Impact analysis** — `--impact <symbol>` traces everything a change to a symbol would touch.
 - **Flow tracing** — `--flow <name>` follows an execution path end to end.
@@ -255,6 +214,19 @@ Ask your assistant to update the repo knowledge after commits, or to rebuild it 
 
 **Is the graph expensive to query?**
 No. Most questions need only `index.md` (kept under about 800 tokens). Symbol lookups search `file-index.md` instead of loading it.
+
+## Uninstall
+
+| Target | macOS / Linux | Windows (PowerShell) |
+|---|---|---|
+| Claude Code | `claude plugin uninstall repo-analyze@repo-analyze` | same |
+| GitHub Copilot | `code --uninstall-extension justnixx.repoanalyzer-copilot` | same |
+| Antigravity, all projects | `rm -rf "$HOME/.gemini/config/skills/repo-analyze"` | `Remove-Item "$HOME\.gemini\config\skills\repo-analyze" -Recurse -Force` |
+| Antigravity, one project | `rm -rf .agents/skills/repo-analyze` | `Remove-Item .agents\skills\repo-analyze -Recurse -Force` |
+| Other skills folder | `rm -rf "<skills folder>/repo-analyze"` | `Remove-Item "<skills folder>\repo-analyze" -Recurse -Force` |
+| Claude web or desktop | **Customize > Skills**, remove `repo-analyze` | same |
+
+To also remove the Claude marketplace entry: `claude plugin marketplace remove repo-analyze`. Uninstalling keeps `repo-knowledge/`; delete it yourself if you no longer want it.
 
 ## Contributing
 
