@@ -19,4 +19,4 @@ Interpret any arguments after `/repo-analyze` as the requested mode:
 - `--change <intent>`: create a verified change plan before editing.
 - `--help`: show available commands and stop.
 
-Follow the bundled `repo-analyze` skill and its referenced workflow files. Use `.claude/repo-knowledge/` as the shared knowledge-store location. If no mode is supplied, infer the user's natural-language request and choose the matching mode.
+Follow the bundled `repo-analyze` skill and its referenced workflow files. Use `repo-knowledge/` as the shared knowledge-store location. If no mode is supplied, infer the user's natural-language request and choose the matching mode.

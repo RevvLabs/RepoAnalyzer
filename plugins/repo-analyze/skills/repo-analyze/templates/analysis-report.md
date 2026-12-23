@@ -1,4 +1,4 @@
-**The full graph lives in `.claude/repo-knowledge/` — the chat report is a receipt, not a copy of it.** Do not reprint route lists, model fields, flows, or config keys in chat; they are already on disk and re-printing them doubles the token cost of the analysis. The user asks follow-ups and you answer from the store.
+**The full graph lives in `repo-knowledge/` — the chat report is a receipt, not a copy of it.** Do not reprint route lists, model fields, flows, or config keys in chat; they are already on disk and re-printing them doubles the token cost of the analysis. The user asks follow-ups and you answer from the store.
 
 Default to the **RECEIPT** format below for every repo. Only expand to **DETAIL** if the user explicitly asks for a full written summary in chat (e.g. "give me the whole breakdown here").
 
@@ -6,20 +6,15 @@ Default to the **RECEIPT** format below for every repo. Only expand to **DETAIL*
 
 # RECEIPT FORMAT (default)
 
-```
-# [Project Name] — analyzed
+Exactly this shape, nothing before or after it:
 
-[Stack] · [Type] · [N source files] · Health [X.X/10]
+```
+[Project] analyzed: [stack] · [type] · [N files] · health [X.X/10]
 Entry: [path → what it starts]
-Knowledge store: .claude/repo-knowledge/ (8 files, ~[K] tokens)
-[Top recommendation — only if any health dimension < 7, one line]
-
-Token economy: read [N] files · grep-indexed [M] symbols · store ~[K] tokens (~[P]% smaller than the ~[S]-token source it maps) · confidence [N/M]
+Store: repo-knowledge/ (~[K] tokens) · confidence [N/M]
+Fix first: [one line; only if a health dimension < 7]
+Ask anything, or `--help` for commands.
 ```
-
-`[S]` = rough token size of the source the graph covers; `[P]` = `(1 - K/S) * 100`. This is the recall savings — every future question answered from ~[K] tokens instead of re-reading ~[S].
-
-Then the COMMAND REFERENCE FOOTER (first build → full table once; later runs → one-liner). Nothing else. Routes, models, flows, config are in the store — point, don't print.
 
 ---
 
@@ -45,22 +40,16 @@ Config: [KEY: what it controls — one line each]
 Health [X.X/10]: Doc [X] · Deps [X] · Tests [X] · CI [X] · Activity [level]
 Recommendations: [1–3, only for dimensions < 7]
 
-Store: .claude/repo-knowledge/ — index, architecture, routes, data-model, dependencies, flows, config, file-index
+Store: repo-knowledge/ — index, architecture, routes, data-model, dependencies, flows, config, file-index
 Token economy: read [N] · grep-indexed [M] · store ~[K] tokens (~[P]% smaller than ~[S]-token source) · confidence [N/M]
 ```
 
 ---
 
-# COMMAND REFERENCE FOOTER
+# COMMAND TABLE
 
-**First build for this repo only** (no prior graph existed): print the full table once so the user learns the commands. On `--update`, `--rebuild`, or any later run where a graph already existed: print the **one-liner** instead — the user has seen the table.
+Print **only for `--help`**:
 
-One-liner (default for repeat runs):
-```
-Next: ask me anything (answered from the graph) · `--change <intent>` to plan an edit · `--status` for freshness · `--help` for all commands.
-```
-
-Full table (first build only):
 ```
 ---
 
@@ -77,4 +66,5 @@ Full table (first build only):
 | Check freshness & coverage | `/repo-analyze --status` |
 | Refresh after you commit | `/repo-analyze --update` |
 | Force a clean rebuild (stale / corrupt / refactored) | `/repo-analyze --rebuild` |
+| Shorter or fuller replies | add `--verbosity lite\|full\|ultra` |
 ```

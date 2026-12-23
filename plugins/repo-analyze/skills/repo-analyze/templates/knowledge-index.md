@@ -1,5 +1,5 @@
 # [Project Name] — Repo Intelligence Index
-Schema version: 2
+Schema version: 3
 Store status: COMPLETE
 Generated: [ISO date]
 Last incremental update: [ISO date or "none"]

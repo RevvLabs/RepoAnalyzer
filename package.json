@@ -2,16 +2,16 @@
   "name": "repoanalyzer-copilot",
   "displayName": "RepoAnalyzer for GitHub Copilot",
   "description": "RepoAnalyzer repository intelligence skill for GitHub Copilot.",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "publisher": "justnixx",
   "license": "MIT",
-  "homepage": "https://github.com/ded-lmfao/jinxx-repo-analyzer",
+  "homepage": "https://github.com/RevvLabs/RepoAnalyzer",
   "bugs": {
-    "url": "https://github.com/ded-lmfao/jinxx-repo-analyzer/issues"
+    "url": "https://github.com/RevvLabs/RepoAnalyzer/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ded-lmfao/jinxx-repo-analyzer"
+    "url": "https://github.com/RevvLabs/RepoAnalyzer"
   },
   "engines": {
     "vscode": "^1.99.0"

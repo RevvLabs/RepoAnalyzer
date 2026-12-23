@@ -3,7 +3,7 @@ Compression rules, knowledge file formats, and freshness tracking.
 </overview>
 
 <compression_rules>
-Apply before writing anything to the knowledge store. Target: entire codebase in under 3,000 tokens across all knowledge files.
+Apply before writing anything to the knowledge store. Targets: index.md ≤ 800 tokens; the other topic files ≤ 3,000 tokens together. file-index.md is exempt because readers search it.
 
 **Pattern collapse:** N files with the same pattern → write the pattern once + count.
 - BAD: `src/handlers/users.py, src/handlers/orders.py, src/handlers/products.py ...`
@@ -23,7 +23,6 @@ Apply before writing anything to the knowledge store. Target: entire codebase in
 
 **Write the store itself in caveman prose.** Knowledge files are re-read on every future request — index.md on *every* one — so each filler word there is paid again and again. This is the same idea as caveman-compress applied to memory files: drop articles, filler, and hedging inside the knowledge files, use fragments, `[thing]: [fact].` form. The compression compounds across the store's whole lifetime, not just one print.
 - Carve-outs identical to chat output: never compress file:line, paths, symbol names, config keys, code, or quoted error strings. Q&A answers in index.md stay precise — terse, not lossy.
-- Applies to the CLAUDE.md `## Repo Intelligence` section too (it loads into every session).
 
 **Never quote code.** Describe what code does — never reproduce it.
 
@@ -33,6 +32,10 @@ Apply before writing anything to the knowledge store. Target: entire codebase in
 </compression_rules>
 
 <knowledge_file_formats>
+All files live in `repo-knowledge/`.
+
+**`README.md`** — how any assistant should use the store. See templates/store-readme.md.
+
 **`index.md`** — master index, loaded first on every future request. See templates/knowledge-index.md.
 
 **`architecture.md`** — identity + bootstrap + technology decisions
@@ -46,12 +49,14 @@ Apply before writing anything to the knowledge store. Target: entire codebase in
 **`flows.md`** — 3–5 critical execution traces in `Trigger → ... → Response` format
 
 **`config.md`** — every config key: type, default, what it controls, what breaks without it
+
+**`file-index.md`** — symbol map and change chains. See templates/file-index.md.
 </knowledge_file_formats>
 
 <freshness_tracking>
 Every `index.md` must have:
 ```
-Schema version: 2
+Schema version: 3
 Store status: COMPLETE          ← COMPLETE only after all Phase 5 files are written + validated
 Last full analysis: [ISO date]
 Last incremental update: [ISO date or "none"]
@@ -61,9 +66,9 @@ Index confidence: [N validated / M sampled]   ← from Phase 5.5
 Stale risk: LOW / MEDIUM / HIGH
 ```
 
-**Schema version** = the knowledge-store format this skill writes. Current: **2** (adds file-index.md, Invariants & Gotchas, repo class, provenance marks). On read, if the stored `Schema version` is missing or lower than current, the graph predates the current format and is missing layers — treat as a structural rebuild candidate: warn and recommend `--rebuild` (CONSUME modes may still answer from what exists, but flag that file-index/invariants may be absent).
+**Schema version** = the knowledge-store format this skill writes. Current: **3** (store moved to `repo-knowledge/`, assistant-neutral README, searchable file-index). On read, if the stored `Schema version` is missing or lower than current, the graph predates the current format and is missing layers — treat as a structural rebuild candidate: warn and recommend `--rebuild` (CONSUME modes may still answer from what exists, but flag that file-index/invariants may be absent).
 
-**Store status** guards against half-written graphs. Write `Store status: WRITING` to index.md is unnecessary — instead **write index.md LAST** (Phase 5), so the presence of a complete index.md with `Store status: COMPLETE` is itself the atomic signal that the store finished. If a run finds knowledge files but index.md is missing or says anything other than COMPLETE, the previous write was interrupted → the store is untrusted → rebuild.
+**Store status** guards against half-written graphs. **Write index.md LAST** (Phase 5), so the presence of a complete index.md with `Store status: COMPLETE` is itself the atomic signal that the store finished. If a run finds knowledge files but index.md is missing or says anything other than COMPLETE, the previous write was interrupted → the store is untrusted → rebuild.
 
 Stale risk:
 - `LOW` — within 7 days AND fewer than 20 commits

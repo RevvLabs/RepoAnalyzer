@@ -1,7 +1,7 @@
 <required_reading>
 Load these knowledge files before proceeding:
-1. `.claude/repo-knowledge/index.md` — architecture context + stale risk check
-2. `.claude/repo-knowledge/file-index.md` — exact file:line locations + cross-references (load if present)
+1. `repo-knowledge/index.md` — architecture context + stale risk check
+2. `repo-knowledge/file-index.md` — exact file:line locations + cross-references (load if present)
 3. `templates/impact-report.md` — impact report format
 </required_reading>
 
@@ -11,7 +11,7 @@ Load these knowledge files before proceeding:
 Used for `--impact`, `--flow`, `--model`, `--module` modes. These queries operate primarily from the existing knowledge graph — they should rarely need to read source files.
 
 **Always start by loading the knowledge store:**
-1. Read `.claude/repo-knowledge/index.md`. **Monorepo:** if the store is a multi-service layout (`.claude/repo-knowledge/<service>/`), read the workspace index.md first, map `<target>` to its owning service (by path prefix or the service that defines the symbol), then load that service's index.md + file-index.md. If the target spans services, load both and report the cross-service edge.
+1. Read `repo-knowledge/index.md`. **Monorepo:** if the store is a multi-service layout (`repo-knowledge/<service>/`), read the workspace index.md first, map `<target>` to its owning service (by path prefix or the service that defines the symbol), then load that service's index.md + file-index.md. If the target spans services, load both and report the cross-service edge.
 2. Check stale risk — if HIGH, warn the user before proceeding
 3. Load the specific knowledge file relevant to the query
 
@@ -26,7 +26,7 @@ Produce an impact report for a file, function, module, model, or config key.
 - If ambiguous (matches multiple), ask the user to clarify
 
 **Step 2 — Look up the target in file-index.md first**
-If the symbol is in file-index.md: use its exact file:line and pre-built cross-reference data — do not re-read source files.
+Search it (`rg -n -A12 "<target>" repo-knowledge/file-index.md`), do not load it whole. If the symbol is there: use its exact file:line and pre-built cross-reference data — do not re-read source files.
 If not in file-index.md: fall back to dependencies.md for module-level impact, then load architecture.md if needed.
 
 **Step 3 — Deliver impact report** using templates/impact-report.md format.

@@ -26,6 +26,7 @@ Smart file selection tiers and token optimization rules. Apply these before read
 - Generated files
 - `node_modules/`, `vendor/`, `.venv/`, `__pycache__/`, `.git/`
 - `dist/`, `build/`, `out/`, `.next/`, `.nuxt/`
+- `repo-knowledge/` (never index the store as source)
 - Binary, image, font files
 - Log and temp files
 - Old migration files (more than 3 revisions back)

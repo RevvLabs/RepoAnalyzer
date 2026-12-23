@@ -19,5 +19,6 @@ if (-not (Test-Path (Join-Path $skillSource 'SKILL.md'))) {
 }
 
 New-Item -ItemType Directory -Force -Path (Split-Path $skillDestination) | Out-Null
+if (Test-Path $skillDestination) { Remove-Item $skillDestination -Recurse -Force }
 Copy-Item -Path $skillSource -Destination $skillDestination -Recurse -Force
 Write-Output "Installed repo-analyze skill to $skillDestination"

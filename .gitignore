@@ -8,7 +8,8 @@ Thumbs.db
 # Local Claude Code state (do not ship per-machine settings)
 .claude/settings.local.json
 
-# Generated knowledge graphs from local testing
+# Generated knowledge stores from local testing
+/repo-knowledge/
 .claude/repo-knowledge/
 *.vsix
 

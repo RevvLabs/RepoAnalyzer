@@ -7,7 +7,7 @@ Run `<prior_documentation>` FIRST; it can turn much of discovery into cheap veri
 **Reuse existing docs before rediscovering — but verify, never trust blindly.** A well-documented repo often hands you the stack, entry points, run/build/test commands, and conventions for near-zero cost. Read these first (one pass, before the parallel sub-phases) and let them *target* the rest of discovery.
 
 Read if present:
-- `CLAUDE.md` (root + nested) — the always-loaded agent context, often authored by `/init`. **Skip this skill's own `## Repo Intelligence` section** if present — that is repo-analyze's prior output, not independent evidence. Read the human/`/init`-authored parts.
+- `CLAUDE.md` (root + nested) — the always-loaded agent context, often authored by `/init`. **Skip any section repo-analyze wrote**, and `repo-knowledge/` — prior output is not independent evidence. Read the human/`/init`-authored parts.
 - `AGENTS.md`, `.cursor/rules`, `.cursorrules`, `.github/copilot-instructions.md` — other agents' notes
 - `README.md`, `CONTRIBUTING.md`, `docs/` index — overview, build/test/run, architecture
 
@@ -91,6 +91,7 @@ List all top-level directories and 2 levels deep. Classify by name:
 | SHARED | shared, common, utils, helpers, lib, pkg, internal, types |
 | GENERATED | generated, gen, dist, build, out, .next, .nuxt — **SKIP** |
 | VENDOR | vendor, node_modules, .venv, __pycache__ — **SKIP** |
+| STORE | repo-knowledge — **SKIP** (this skill's output) |
 | DOCS | docs, documentation, wiki |
 
 Any directory that matches none of the above: flag as UNKNOWN and investigate.

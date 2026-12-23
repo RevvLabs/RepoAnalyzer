@@ -10,7 +10,7 @@ If more than 5 distinct services: escalate — ask user which to prioritize.
 Analysis approach:
 1. Run Phase 1 at workspace root to identify all packages
 2. Classify each: `FRONTEND`, `BACKEND_API`, `WORKER`, `SHARED_LIB`, `CLI`, `MOBILE`, `INFRA`
-3. Build one knowledge file set per package under `.claude/repo-knowledge/<service-name>/`
+3. Build one knowledge file set per package under `repo-knowledge/<service-name>/`
 4. Build workspace-level `index.md` mapping all services and their contracts
 5. Identify cross-service contracts: shared type packages, inter-service API calls, shared DB, shared event bus, shared config
 
@@ -56,7 +56,7 @@ Additional analysis:
 - Map all commands and subcommands (full tree)
 - Map flags and arguments per command
 - Map execution paths per command
-- Note: routes.md becomes commands.md for CLI tools
+- Record the command tree in routes.md (same filename for every repo, so readers know where to look)
 </cli_tool>
 
 <mobile>

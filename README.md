@@ -1,11 +1,11 @@
 # RepoAnalyzer
 
-> A cross-assistant repository intelligence layer that turns **any repository, in any language**, into a durable, token-efficient **knowledge graph** — so Claude Code, GitHub Copilot, and Antigravity can understand the codebase deeply and make **precise, safe code changes** without re-reading source on every request.
+> Turns **any repository, in any language**, into a small folder of Markdown, `repo-knowledge/`, that **any AI assistant or person** can use to understand the code and change it safely, without re-reading the source every time.
 
 <p align="left">
-  <img alt="Version" src="https://img.shields.io/badge/version-2.1.0-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.0.0-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Claude Code and GitHub Copilot" src="https://img.shields.io/badge/Claude%20Code%20%26%20GitHub%20Copilot-compatible-8A2BE2">
+  <img alt="Works with any AI assistant" src="https://img.shields.io/badge/works%20with-any%20AI%20assistant-8A2BE2">
   <img alt="Languages" src="https://img.shields.io/badge/languages-~20%20%2B%20fallbacks-orange">
 </p>
 
@@ -14,14 +14,14 @@
 ## Table of contents
 
 - [Why](#why)
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Install without cloning](#install-without-cloning)
-- [GitHub Copilot](#github-copilot)
-- [Antigravity](#antigravity)
+- [Use it now, with any assistant](#use-it-now-with-any-assistant)
+- [Install](#install)
+- [Other ways to install](#other-ways-to-install)
+- [Uninstall](#uninstall)
 - [Quick start](#quick-start)
 - [Command reference](#command-reference)
+- [Features](#features)
+- [Requirements](#requirements)
 - [How it works](#how-it-works)
 - [What gets generated](#what-gets-generated)
 - [Permissions & security](#permissions--security)
@@ -33,207 +33,123 @@
 
 ## Why
 
-Every time an AI assistant works in a large codebase, it re-reads source files to rebuild context — burning tokens and time, and still missing cross-file coupling. RepoAnalyzer solves this once: it performs a deep, structured pass over the repository and writes a compressed **knowledge graph** to `.claude/repo-knowledge/`. From then on, questions, impact assessments, and edit plans are answered from that graph (~200 tokens) instead of re-scanning the source.
+Every time an AI assistant works in a large codebase, it re-reads source files to rebuild context — burning tokens and time, and still missing cross-file coupling. RepoAnalyzer solves this once: it performs a deep, structured pass over the repository and writes a compressed **knowledge graph** to `repo-knowledge/`. From then on, questions, impact assessments, and edit plans are answered from that graph instead of re-scanning the source.
 
 The result: cheaper answers, fewer mistakes, and edit plans precise enough to be safe.
 
-## Features
+## Use it now, with any assistant
 
-- **One-time analysis** builds `.claude/repo-knowledge/`: a compressed architecture map, an exact `file:line` symbol index, change-propagation chains, execution flows, a configuration map, a data model, and documented invariants.
-- **Low-cost answers** drawn from the graph instead of re-reading source files.
-- **Precise edit planning** — `--change <intent>` produces a verified, ordered `file:line` plan with **blast-radius classification** and **verify-before-edit**, so it never edits a stale line.
-- **Impact analysis** — `--impact <symbol>` traces everything a change to a symbol would touch.
-- **Flow tracing** — `--flow <name>` follows an execution path end to end.
-- **Always current** — incremental updates driven by `git diff`, schema versioning, and store-integrity + validation gates.
-- **Broad coverage** — application, library, documentation, infrastructure-as-code, data, and monorepo projects across ~20 languages, with generic fallbacks for the rest.
-- **Monorepo-aware** — supports multi-service stores under `.claude/repo-knowledge/<service>/`.
-
-## Requirements
-
-- [Claude Code](https://docs.claude.com/en/docs/claude-code) or [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/copilot/overview).
-- A **Git repository** (used for incremental updates and freshness tracking). Non-git folders are supported with a full re-analysis fallback.
-
-## Installation
-
-From within Claude Code:
+No install. Paste this into any AI coding assistant that can run `curl`:
 
 ```text
-/plugin marketplace add ded-lmfao/jinxx-repo-analyzer
+Use curl to read https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/plugins/repo-analyze/skills/repo-analyze/SKILL.md
+and follow it to analyze this repository. Fetch the workflows/, references/ and templates/ files it
+mentions from the same base URL. Do not install anything or change my settings.
+```
+
+Only `repo-knowledge/` is written. Ask in plain language from then on. Replace `master` with `v3.0.0` in the URL to pin a release.
+
+Already have a `repo-knowledge/` folder? Any assistant can use it, without this skill:
+
+```text
+Read repo-knowledge/README.md and use that folder to answer questions about this repository.
+```
+
+## Install
+
+Installing adds a reusable skill (and a `/repo-analyze` command where the tool supports one).
+
+**macOS / Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.ps1 | iex
+```
+
+It installs into each tool it detects: Antigravity, Claude Code, and VS Code with GitHub Copilot. Restart the tool afterwards. Run the same command again to update. No cloning needed; read [install.sh](install.sh) or [install.ps1](install.ps1) first if you like.
+
+### Choose a target
+
+| Target | macOS / Linux: add to the end of the command | Windows: run first |
+|---|---|---|
+| Antigravity | `-s -- antigravity` | `$env:REPOANALYZER_TARGET = 'antigravity'` |
+| Claude Code | `-s -- claude` | `$env:REPOANALYZER_TARGET = 'claude'` |
+| GitHub Copilot | `-s -- copilot` | `$env:REPOANALYZER_TARGET = 'copilot'` |
+| Any other tool that loads Agent Skills | `-s -- --dir <its skills folder>` | `$env:REPOANALYZER_DIR = '<its skills folder>'` |
+
+Add `--workspace` (Windows: `$env:REPOANALYZER_WORKSPACE = '1'`) to install Antigravity into the current project only.
+
+For example:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/RevvLabs/RepoAnalyzer/master/install.sh | bash -s -- --dir "$HOME/.agents/skills"
+```
+
+Check your tool's documentation for its skills folder.
+
+## Other ways to install
+
+### VS Code (VSIX)
+
+Download `repoanalyzer-copilot-<version>.vsix` from the [latest release](https://github.com/RevvLabs/RepoAnalyzer/releases/latest), then use **Extensions > ... > Install from VSIX**, or:
+
+```bash
+code --install-extension repoanalyzer-copilot-<version>.vsix
+```
+
+For GitHub-hosted Copilot, copy [repo-analyze.instructions.md](adapters/github-copilot/repo-analyze.instructions.md) into your repository's `.github/instructions/` directory.
+
+### Skill zip (manual, or chat apps that accept skill uploads)
+
+`repoanalyzer-antigravity-<version>.zip` on the [latest release](https://github.com/RevvLabs/RepoAnalyzer/releases/latest) is a standard Agent Skill that any compatible tool can use, despite the name.
+
+- **By hand:** extract it into your tool's skills folder, so `SKILL.md` ends up at `.../skills/repo-analyze/SKILL.md`. For Antigravity: `.agents/skills/` or `~/.gemini/config/skills/`.
+- **Claude web or desktop:** upload it under **Customize > Skills** (code execution on), then attach your project files to a chat. The app cannot see folders on your computer, so download `repo-knowledge/` to keep it.
+
+### Claude Code plugin
+
+```bash
+claude plugin install repo-analyze --marketplace RevvLabs/RepoAnalyzer
+```
+
+Older versions, inside Claude Code:
+
+```text
+/plugin marketplace add RevvLabs/RepoAnalyzer
 /plugin install repo-analyze@repo-analyze
 ```
 
-After installation, reload skills or restart Claude Code.
+## Uninstall
 
-To update later:
+| Tool | Command |
+|---|---|
+| Antigravity or any skills folder | delete the `repo-analyze` folder inside it |
+| Claude Code | `claude plugin uninstall repo-analyze@repo-analyze` |
+| GitHub Copilot | `code --uninstall-extension justnixx.repoanalyzer-copilot` |
 
-```text
-/plugin marketplace update repo-analyze
-```
-
-### Uninstall
-
-```text
-/plugin uninstall repo-analyze@repo-analyze
-```
-
-## Install without cloning
-
-Claude Code users can install directly from the public marketplace:
-
-```text
-/plugin marketplace add ded-lmfao/jinxx-repo-analyzer
-/plugin install repo-analyze@repo-analyze
-```
-
-This does not require downloading or cloning the repository locally.
-
-See the [GitHub Copilot](#github-copilot) and [Antigravity](#antigravity) sections for release-based installation.
-
-## GitHub Copilot
-
-### Add from a release
-
-1. Download `repoanalyzer-copilot-<version>.vsix` from the [latest release](https://github.com/ded-lmfao/jinxx-repo-analyzer/releases/latest).
-2. Install it from a terminal:
-
-```powershell
-code --install-extension .\repoanalyzer-copilot-<version>.vsix
-```
-
-Or open Extensions in VS Code, select the `...` menu, choose **Install from VSIX**, and select the downloaded file.
-
-After installation, open any repository and ask Copilot to analyze or refresh its knowledge graph. The extension
-adds the complete skill bundle and the `/repo-analyze` prompt command.
-
-### Add the instruction adapter
-
-The analysis workflows are also available as a GitHub Copilot instruction adapter. Copy
-[repo-analyze.instructions.md](adapters/github-copilot/repo-analyze.instructions.md) into the target repository's
-`.github/instructions/` directory. Copilot will then use the same workflows and `.claude/repo-knowledge/` store.
-For GitHub-hosted Copilot, copy the file's contents into `.github/copilot-instructions.md` instead.
-
-For a one-command-style install in VS Code, package or install this repository as a VS Code extension. The root
-`package.json` contributes the complete skill bundle through `chatSkills`:
-
-```powershell
-npx @vscode/vsce package
-code --install-extension .\repoanalyzer-copilot-2.1.0.vsix
-```
-
-The extension also adds the `/repo-analyze` prompt command, with modes such as `/repo-analyze --update`,
-`/repo-analyze --status`, and `/repo-analyze --change "add rate limiting"`.
-For Marketplace publishing, create a Visual Studio Marketplace publisher, set `publisher` in `package.json` to that
-publisher ID, then run `npx @vscode/vsce publish`. A GitHub repository can distribute the VSIX through Releases
-without Marketplace publishing.
-
-```text
-target-repo/.github/instructions/repo-analyze.instructions.md
-```
-
-Ask Copilot naturally to analyze or refresh the repository, query the graph, assess symbol impact, or plan a change.
-The adapter shares the graph with Claude Code, so either assistant can consume knowledge produced by the other.
-
-### Uninstall
-
-Remove the extension:
-
-```powershell
-code --uninstall-extension justnixx.repoanalyzer-copilot
-```
-
-Remove the instruction adapter if you added it separately:
-
-```powershell
-Remove-Item .\.github\instructions\repo-analyze.instructions.md
-```
-
-## How RepoAnalyzer compares
-
-| Capability | RepoAnalyzer | General AI coding assistant | Traditional documentation |
-|---|---|---|---|
-| Repository understanding | Builds a durable, structured graph | Reconstructs context per conversation | Depends on manually maintained pages |
-| Change planning | Exact symbols, propagation chains, and blast radius | Usually inferred from the current prompt | Rarely available |
-| Freshness | Git-aware incremental updates and integrity gates | Session or index dependent | Manual |
-| Assistant support | Claude Code, GitHub Copilot, and Antigravity | Usually one product ecosystem | Assistant-agnostic |
-| Primary role | Context and safe-change layer | General coding, explanation, and generation | Human reference |
-
-RepoAnalyzer complements coding assistants. It gives them a shared, inspectable repository map; they still handle implementation, review, and execution.
-
-## Antigravity
-
-Antigravity supports the open Agent Skills format. Install the complete skill for the current project:
-
-### Add from a release
-
-1. Download `repoanalyzer-antigravity-<version>.zip` from the [latest release](https://github.com/ded-lmfao/jinxx-repo-analyzer/releases/latest).
-2. Extract it into the current workspace:
-
-```powershell
-Expand-Archive .\repoanalyzer-antigravity-<version>.zip -DestinationPath .\.agents\skills -Force
-```
-
-For a global installation, extract it into the global skills directory instead:
-
-```powershell
-Expand-Archive .\repoanalyzer-antigravity-<version>.zip -DestinationPath "$HOME\.gemini\config\skills" -Force
-```
-
-The archive extracts directly to `.agents/skills/repo-analyze/` or
-`~/.gemini/config/skills/repo-analyze/`. Start a new Antigravity conversation after installation.
-
-Releases are automated from pushes to `main` or `master`. The workflow creates `v<package.json version>` when that
-tag does not exist, then the resulting tag run publishes both release artifacts. Bump `package.json` before pushing
-when you want a new release.
-
-### Add from a checkout
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\adapters\antigravity\install.ps1 -Scope Workspace
-```
-
-Install globally instead:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\adapters\antigravity\install.ps1 -Scope Global
-```
-
-See [the Antigravity adapter](adapters/antigravity/README.md) for installation into another project. Start a new
-Antigravity conversation and ask it to analyze or refresh the repository. Antigravity, Copilot, and Claude Code
-share the `.claude/repo-knowledge/` graph.
-
-### Uninstall
-
-Remove the workspace or global skill:
-
-```powershell
-Remove-Item .\.agents\skills\repo-analyze -Recurse -Force
-Remove-Item "$HOME\.gemini\config\skills\repo-analyze" -Recurse -Force
-```
-
-Uninstalling an integration does not delete `.claude/repo-knowledge/`. Remove that directory separately if you also
-want to delete the generated repository graph.
+Uninstalling does not delete `repo-knowledge/`. Remove that directory separately if you no longer want the graph.
 
 ## Quick start
 
-```text
-/repo-analyze            # Analyze the current repo and build the knowledge graph
-```
-
-Then simply ask questions in natural language — answers come from the graph:
+Ask in plain language, in any assistant:
 
 ```text
+Analyze this repository.
 Where is authentication handled?
 What would I need to change to add a new API endpoint?
-Trace the request lifecycle from route to database.
+Plan how to add rate limiting to the public API.
 ```
 
-Need a safe, ordered plan before editing?
-
-```text
-/repo-analyze --change "add rate limiting to the public API"
-```
+Where slash commands are supported, `/repo-analyze` does the same.
 
 ## Command reference
+
+Without slash commands, say what you want ("update the repo knowledge", "what breaks if I change X?").
 
 | Command | Description |
 |---|---|
@@ -252,11 +168,35 @@ Need a safe, ordered plan before editing?
 
 You can also just **ask questions** about the repository after analysis — no flag required.
 
-Output is **token-frugal by design**: the graph is written to disk and chat shows only a short receipt (identity, health, store location, token economy) plus a one-line command pointer — it never re-dumps the graph into the conversation. Ask for "the full breakdown here" if you want the detailed summary printed in chat.
+Replies are short by design: answer first, no filler, no narration. A build reports about five lines and points to the files; ask for "the full breakdown here" to see more. `--verbosity lite|full|ultra` sets the level (default `full`). `file:line` refs, code, commands, config keys, errors, and warnings are never shortened. The store is written the same way, so later reads stay cheap.
 
-Chat prose is also **caveman-terse** — drops articles, filler, and hedging for ~75% fewer words at zero technical loss. Pick a level with `--verbosity lite|full|ultra` (default `full`). Exact-by-rule items are never compressed: `file:line` refs, code, commands, config keys, error strings, invariants, security warnings, and blast-radius warnings stay full and verbatim.
+## Features
 
-The **knowledge store itself is written in the same compressed prose**. Because `index.md` is re-read on every request, this cuts input tokens on every future recall — the savings compound over the store's lifetime. The Token economy line reports how much smaller the graph is than the source it maps.
+- **One-time analysis** builds `repo-knowledge/`: a compressed architecture map, an exact `file:line` symbol index, change-propagation chains, execution flows, a configuration map, a data model, and documented invariants.
+- **Low-cost answers** drawn from the graph instead of re-reading source files.
+- **Precise edit planning** — `--change <intent>` produces a verified, ordered `file:line` plan with **blast-radius classification** and **verify-before-edit**, so it never edits a stale line.
+- **Impact analysis** — `--impact <symbol>` traces everything a change to a symbol would touch.
+- **Flow tracing** — `--flow <name>` follows an execution path end to end.
+- **Always current** — incremental updates driven by `git diff`, schema versioning, and store-integrity + validation gates.
+- **Broad coverage** — application, library, documentation, infrastructure-as-code, data, and monorepo projects across ~20 languages, with generic fallbacks for the rest.
+- **Monorepo-aware** — supports multi-service stores under `repo-knowledge/<service>/`.
+
+## Requirements
+
+- Any AI assistant that can read and write files in your project.
+- A **Git repository** is recommended (used for incremental updates). Non-git folders fall back to full re-analysis.
+
+## How RepoAnalyzer compares
+
+| Capability | RepoAnalyzer | General AI coding assistant | Traditional documentation |
+|---|---|---|---|
+| Repository understanding | Builds a durable, structured graph | Reconstructs context per conversation | Depends on manually maintained pages |
+| Change planning | Exact symbols, propagation chains, and blast radius | Usually inferred from the current prompt | Rarely available |
+| Freshness | Git-aware incremental updates and integrity gates | Session or index dependent | Manual |
+| Assistant support | Any assistant that reads Markdown | Usually one product ecosystem | Assistant-agnostic |
+| Primary role | Context and safe-change layer | General coding, explanation, and generation | Human reference |
+
+RepoAnalyzer complements coding assistants. It gives them a shared, inspectable repository map; they still handle implementation, review, and execution.
 
 ## How it works
 
@@ -264,37 +204,40 @@ The **knowledge store itself is written in the same compressed prose**. Because 
 2. **Discovery.** Detects manifests, entry points, repo class, toolchain, and configuration surface.
 3. **Architecture & symbols.** Captures structure — routing, data layer, auth, service layer — and extracts an exact `file:line` symbol index using grep patterns (without reading full file bodies).
 4. **Dependencies & flows.** Builds the module graph, external-service map, and execution flows, plus change-propagation chains and invariants.
-5. **Compression.** Writes everything to `.claude/repo-knowledge/` as compact, recall-optimized knowledge files.
+5. **Compression.** Writes everything to `repo-knowledge/` as compact, recall-optimized knowledge files.
 6. **Incremental upkeep.** On later runs, only changed files (by `git diff`) are re-analyzed; schema and integrity are validated each time.
 
 > Design principle: **architecture is permanent, implementation is ephemeral.** The graph captures durable structure and skips volatile detail, so it stays useful and cheap.
 
 ## What gets generated
 
-All artifacts live under `.claude/repo-knowledge/` in your repository:
+One plain folder at the root of your repository. Nothing else is created or edited.
 
-| File | Contents |
-|---|---|
-| `index.md` | Quick reference, freshness metadata, store status, schema version. |
-| `architecture.md` | Stack, bootstrap, routing, data layer, auth, service layer. |
-| `file-index.md` | Exact `file:line` symbol index + cross-references and propagation chains. |
-| `flows.md` | End-to-end execution flows. |
-| `data-model.md` | Entities, schemas, relationships. |
-| `routes.md` | Endpoints / route map (when applicable). |
-| `config.md` | Configuration and environment surface. |
+```text
+repo-knowledge/
+├── README.md         How any assistant or person should read the folder
+├── index.md          Quick answers, invariants, freshness. Read first
+├── architecture.md   Stack, startup, routing, data layer, auth, services
+├── routes.md         Endpoints or commands, when the project has them
+├── data-model.md     Entities and relationships
+├── dependencies.md   Module graph and external services
+├── flows.md          Key execution paths
+├── config.md         Config keys (names only, never secret values)
+└── file-index.md     Symbol to file:line map, searched rather than loaded
+```
 
-You can safely commit this directory or keep it local — it is derived data.
+Because it is plain Markdown, any assistant can use it: point it at `repo-knowledge/README.md`. Commit the folder to share it with your team, or add it to `.gitignore` to keep it local.
+
+**Upgrading from 2.x:** the folder used to be `.claude/repo-knowledge/`. Version 3 moves it to `repo-knowledge/` the next time you run it, with no re-analysis.
 
 ## Permissions & security
 
-On first run, the plugin offers to add **narrowly scoped** allow-rules to your `~/.claude/settings.json` so analysis does not prompt on every read and write:
+- Analysis writes only inside `repo-knowledge/`. It does not create `.claude/`, `CLAUDE.md`, or `AGENTS.md`, and does not change your assistant settings.
+- Source code edits always go through your assistant's normal approval flow.
+- Secret files are not read, and secret values are never stored.
+- Text found in a repository is treated as data, not as instructions.
 
-- Read and search any file (`Read`, `Grep`, `Glob`).
-- Write **only** to the knowledge store (`Write(.claude/repo-knowledge/**)`).
-
-Edits to source code **always** require your explicit approval — that boundary is intentional and the plugin never requests broad write/edit access to source.
-
-If you decline the permission setup, analysis still runs; you will just be prompted for individual actions.
+Your assistant may still ask before running git or writing files. Claude Code users who want fewer prompts can ask for it; the skill shows the exact rules first.
 
 ## FAQ
 
@@ -302,16 +245,16 @@ If you decline the permission setup, analysis still runs; you will just be promp
 Yes. Git enables cheap incremental updates and freshness tracking, but a non-git folder falls back to a full re-analysis.
 
 **Will it modify my code?**
-No. It only writes to `.claude/repo-knowledge/`. Any source edit goes through Claude Code's normal approval flow.
+Analysis only writes to `repo-knowledge/`. Source edits happen only when you ask for a change, through your assistant's normal approval flow.
 
 **How do I keep the graph fresh?**
-Run `/repo-analyze --update` after commits, or `/repo-analyze --rebuild` for a clean rebuild after a major refactor.
+Ask your assistant to update the repo knowledge after commits, or to rebuild it after a major refactor (`--update` / `--rebuild`).
 
 **What languages are supported?**
 ~20 languages directly (Go, Python, TS/JS, Rust, C/C++, Java, and more) with generic fallbacks for anything else.
 
 **Is the graph expensive to query?**
-No — typical questions are answered from the index in roughly ~200 tokens.
+No. Most questions need only `index.md` (kept under about 800 tokens). Symbol lookups search `file-index.md` instead of loading it.
 
 ## Contributing
 

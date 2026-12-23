@@ -11,7 +11,7 @@ Triggered by `--update` flag or when Phase 0 finds prior knowledge with changed 
 
 **Step 1 — Read existing knowledge store**
 
-Load `.claude/repo-knowledge/index.md`. Extract:
+Load `repo-knowledge/index.md`. Extract:
 - `Git HEAD at last analysis`
 - `Last full analysis` date
 - `Stale risk` level
@@ -25,7 +25,10 @@ Proceed with incremental update anyway? [Yes/No]
 
 **Step 2 — Scope the Changes**
 
-Run: `git diff --name-only <last_commit> HEAD`
+Use the two commands from SKILL.md Phase 0 Step 3 (commits, uncommitted edits, untracked files; store excluded).
+
+- Deleted or renamed file (`D` / `R`): remove or repoint every entry that names the old path, in all store files.
+- More than ~40% of source files changed: recommend `--rebuild` instead.
 
 Classify each changed file into which knowledge domain it affects:
 
@@ -57,27 +60,18 @@ For each changed module:
 
 **Step 5 — Freshness Update**
 
-Update `index.md` (preserve `Schema version: 2`; re-stamp `Store status: COMPLETE` only after all touched files are written — index.md last):
-- New `Git HEAD`
+Update `index.md` (preserve `Schema version: 3`; re-stamp `Store status: COMPLETE` only after all touched files are written — index.md last):
+- New `Git HEAD` (from `git rev-parse HEAD`)
 - New `Last incremental update` date
 - Append changelog: `[date]: updated [files] — [summary of what changed]`
 - Recalculate `Stale risk`
 - Re-validate (grep) the file-index entries for any symbol whose file changed; update `Index confidence`
 - Update the Coverage Gaps section if a change opened or closed a gap
 
-**Report format:**
+**Report format** (nothing else):
 ```
-## Incremental Update Complete
-
-Changed files: [N]
-Knowledge files updated: [list]
-Impact summary: [any modules affected by changes]
-New Git HEAD: [hash]
-Stale risk: [LOW/MEDIUM/HIGH]
+Updated [files] for [N] changed. Affected: [modules | none]. Stale risk [LOW/MEDIUM/HIGH].
 ```
-
-**Then finish with the one-liner footer from templates/analysis-report.md** (a graph already existed, so the user has seen the full table — do not reprint it):
-`Next: ask me anything (answered from the graph) · \`--change <intent>\` to plan an edit · \`--status\` for freshness · \`--help\` for all commands.`
 </process>
 
 <success_criteria>

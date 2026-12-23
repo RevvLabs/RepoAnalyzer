@@ -8,17 +8,17 @@ Load references/knowledge-store.md for freshness fields.
 Triggered by `--status`. Produces a coverage and freshness report — does not analyze source files.
 
 **Step 1 — Load knowledge store**
-Read `.claude/repo-knowledge/index.md`. If not found, report "No knowledge graph found — run `/repo-analyze` to build one."
+Read `repo-knowledge/index.md`. If not found, report "No knowledge graph found — run `/repo-analyze` to build one."
 
 **Step 2 — Compute freshness**
-Run: `git log --oneline -5` and `git diff --name-only <last_commit> HEAD` to count commits and changed files since last analysis.
+Run `git rev-list --count <hash>..HEAD` for commits, and the two commands from SKILL.md Phase 0 Step 3 for changed files.
 
 **Step 3 — Deliver status report**
 
 ```
 ## Knowledge Graph Status: [repo name]
 
-Schema version:          [N]  (current: 2 — if lower, recommend --rebuild)
+Schema version:          [N]  (current: 3 — if lower, recommend --rebuild)
 Store status:            [COMPLETE / INCOMPLETE — if not COMPLETE, last write was interrupted]
 Index confidence:        [N validated / M sampled]
 Last full analysis:       [date]
@@ -36,14 +36,16 @@ Stale risk:               [LOW / MEDIUM / HIGH]
 [✓] dependencies.md    — [last updated]
 [✓] flows.md           — [last updated]
 [✓] config.md          — [last updated]
-[ ] flows.md           — MISSING (run full analysis to generate)
+[✓] file-index.md      — [last updated]
+[✓] README.md          — [last updated]
+(mark a missing file `[ ] … MISSING`)
 
 ## Recommendation
 [One of:]
 - Knowledge is current. No action needed.
 - [N] commits behind. Run `/repo-analyze --update` to refresh.
 - HIGH STALE: Run `/repo-analyze --rebuild` for a clean full re-analysis before making changes.
-- Schema v[X] < 2 OR Store status not COMPLETE: Run `/repo-analyze --rebuild` — the store is outdated or was left half-written.
+- Schema v[X] < 3 OR Store status not COMPLETE: Run `/repo-analyze --rebuild` — the store is outdated or was left half-written.
 ```
 </process>
 

@@ -11,7 +11,7 @@ Target ceilings for the whole analysis. If a phase blows its budget, you are rea
 | 2.6 Symbol index | **0 file reads** | Grep declaration patterns — file:line without bodies |
 | 3 Dependencies | imports only | Stop at first non-import line; grep import statements in bulk |
 | 4 Flows | 0 new reads | Compose from route map + module graph already built |
-| 5 Store | 0 reads | Write compressed knowledge; total store < 3,000 tokens |
+| 5 Store | 0 reads | index.md ≤ 800 tokens; other topic files ≤ 3,000 total; file-index.md scales with the repo |
 
 A small repo (<50 files) should cost well under 30 file reads total. A large repo should cost no more than ~50 — the rest is grep.
 </token_budget>
@@ -22,7 +22,7 @@ A small repo (<50 files) should cost well under 30 file reads total. A large rep
 
 **[Load now: references/discovery.md, references/file-selection.md]**
 
-**1.0 Reuse prior docs first** (see discovery.md `<prior_documentation>`): read any existing `CLAUDE.md` / `AGENTS.md` / `README.md` and extract claimed stack, entry points, run commands, and conventions as **unverified claims**. Skip repo-analyze's own `## Repo Intelligence` section in CLAUDE.md. These claims *target* the sub-phases below so you verify instead of search — and any claim that contradicts the code becomes a recorded discrepancy.
+**1.0 Reuse prior docs first** (see discovery.md `<prior_documentation>`): read any existing `CLAUDE.md` / `AGENTS.md` / `README.md` and extract claimed stack, entry points, run commands, and conventions as **unverified claims**. Skip any section written by repo-analyze. Exclude `repo-knowledge/` from every search and file count. These claims *target* the sub-phases below so you verify instead of search — and any claim that contradicts the code becomes a recorded discrepancy.
 
 Then run all five sub-phases in **[PARALLEL]** — issue all reads simultaneously:
 - **[PARALLEL]** 1.1 Manifest detection (see discovery.md)
@@ -140,15 +140,10 @@ Mark `BLOCKED_AT: Phase 4` if you must stop here.
 
 Apply compression rules (knowledge-store.md) before writing anything.
 
-**Knowledge store location:**
-1. `.claude/` exists at repo root → write to `.claude/repo-knowledge/`
-2. Else if the target is the user's own writable project → create `.claude/repo-knowledge/` at its root.
-3. **If the target is read-only, a vendored/dependency directory (`node_modules/`, `vendor/`, `site-packages/`, etc.), or otherwise not the user's project** → do NOT write inside it. Use a central store at `~/.claude/repo-knowledge/<repo-name>/` instead, and tell the user where the graph was written. Never create files inside a third-party or read-only tree.
-4. If unsure whether writing is wanted (e.g., analyzing someone else's repo for reference), ask once before creating files.
-
-If a `.gitignore` exists and the store is repo-local, note (don't force) that `.claude/repo-knowledge/` can be added to it so the graph isn't committed unless the user wants it.
+**Store location:** `repo-knowledge/` at the repository root (read-only or third-party target: see SKILL.md `<write_boundary>`). Write nothing outside it. Mention once that the user can commit the folder to share it, or add it to `.gitignore` to keep it local.
 
 **Write these files** (use templates/knowledge-index.md for index.md format). **Write index.md LAST** — its presence with `Store status: COMPLETE` is the atomic signal that the store finished; writing it last means an interrupted run leaves no false "complete" marker.
+- `README.md` — copy templates/store-readme.md unchanged (tells any assistant how to use the store)
 - `architecture.md` — identity, stack, bootstrap, toolchain
 - `routes.md` — route/command registry compressed by domain (skip for non-application repo classes)
 - `data-model.md` — all models, key fields, relationships (or dataset/resource inventory for DATA/IAC)
@@ -156,7 +151,7 @@ If a `.gitignore` exists and the store is repo-local, note (don't force) that `.
 - `flows.md` — 3–5 critical execution traces
 - `config.md` — every config key, type, default, what breaks without it — **never the secret values**
 - `file-index.md` — exact file:line symbol map + cross-references + change propagation chains (use templates/file-index.md)
-- `index.md` — **written last** — master index with Q&A Quick Reference, Invariants & Gotchas, `Schema version: 2`, `Store status: COMPLETE`, `Index confidence` from 5.5
+- `index.md` — **written last** — master index with Q&A Quick Reference, Invariants & Gotchas, `Schema version: 3`, `Store status: COMPLETE`, `Index confidence` from 5.5
 
 ## Phase 5.5 — Validate before declaring COMPLETE
 
@@ -171,15 +166,9 @@ This costs a handful of greps and converts the index from "asserted" to "spot-ve
 
 **Remove** `PARTIAL_ANALYSIS` flag from index.md if present (only after 5.5 passes).
 
-**CLAUDE.md integration** (write in caveman prose — this section loads into every session; carve-outs apply):
-- Doesn't exist → create with architecture content, 500 tokens max
-- Exists → append a clearly delimited `## Repo Intelligence` section
-
 Compute health scores using references/health-scoring.md.
 
-Deliver the final report using the **RECEIPT format** in templates/analysis-report.md (default for every repo — the graph is on disk, do not reprint it in chat). Expand to DETAIL format only if the user explicitly asked for the full breakdown in chat. The receipt ends with the **Token economy** line — `read [N] files · grep-indexed [M] symbols · store ~[K] tokens (~[P]% smaller than ~[S]-token source) · confidence [N/M]` — proving the analysis was cheap, spot-verified, and what recall now costs vs. re-reading source. `[P] = (1 - K/S) * 100`.
-
-**Finish with the COMMAND REFERENCE FOOTER from templates/analysis-report.md.** First build for this repo → print the full "🧭 What you can do next" table once. This is a first build (full-analysis ran because no prior graph existed), so print the full table here.
+Reply with the RECEIPT format in templates/analysis-report.md and nothing else. DETAIL format only if the user asked for the full breakdown.
 </process>
 
 <success_criteria>
@@ -190,15 +179,15 @@ Deliver the final report using the **RECEIPT format** in templates/analysis-repo
 - [ ] Services listed with single-sentence responsibilities
 - [ ] Hub modules and external services identified
 - [ ] 3–5 execution flows traced
-- [ ] Knowledge files written to `.claude/repo-knowledge/`
+- [ ] Store written to `repo-knowledge/`, including README.md; nothing written outside it
 - [ ] file-index.md has symbol cross-references and change propagation chains for key entities
 - [ ] Route → Handler → Service → DB map complete
 - [ ] index.md Quick Reference uses Q&A format
 - [ ] Invariants & Gotchas section filled (or "None identified" after a real search)
 - [ ] Inferred (not-read) facts marked `(inferred)`; secret values never stored
 - [ ] Phase 5.5 validation run; `Index confidence` recorded
-- [ ] index.md written LAST with `Schema version: 2` and `Store status: COMPLETE`
-- [ ] Token economy line reported (files read + symbols grep-indexed + store size)
+- [ ] index.md written LAST with `Schema version: 3` and `Store status: COMPLETE`
+- [ ] Reply is the receipt only (≤5 lines)
 - [ ] Health scores computed
 - [ ] Final report delivered
 </success_criteria>

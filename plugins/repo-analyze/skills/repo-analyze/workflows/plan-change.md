@@ -1,11 +1,11 @@
 <required_reading>
 Load before proceeding:
-1. `.claude/repo-knowledge/index.md` — architecture context (and Invariants & Gotchas)
-2. `.claude/repo-knowledge/file-index.md` — symbol locations and change propagation chains
+1. `repo-knowledge/index.md` — architecture context (and Invariants & Gotchas)
+2. `repo-knowledge/file-index.md` — search for the target symbol and read only its block
 
-**Monorepo:** if the store is `.claude/repo-knowledge/<service>/`, read the workspace index.md first, resolve which service(s) the change targets, and load those services' index.md + file-index.md. A change that crosses a service boundary (shared type, API contract) must plan edits in every affected service.
+**Monorepo:** if the store is `repo-knowledge/<service>/`, read the workspace index.md first, resolve which service(s) the change targets, and load those services' index.md + file-index.md. A change that crosses a service boundary (shared type, API contract) must plan edits in every affected service.
 
-**Integrity:** if index.md lacks `Store status: COMPLETE` or `Schema version: 2`, the graph is incomplete or outdated — tell the user and recommend `--rebuild` before planning edits; do not plan from a store missing the file-index layer.
+**Integrity:** if index.md lacks `Store status: COMPLETE` or `Schema version: 3`, the graph is incomplete or outdated — tell the user and recommend `--rebuild` before planning edits; do not plan from a store missing the file-index layer.
 </required_reading>
 
 <process>
@@ -130,6 +130,7 @@ Gate on blast radius (matches the global rule):
 file-index.md line numbers are a cache. They drift on every edit above them and go stale silently between analysis runs. **Never edit at a remembered line number without re-confirming it first.** Immediately before touching each target file:
 
 1. Grep the symbol name in that file to get its CURRENT line (`rg -n "func Create" internal/services/user_service.go`).
+   Also check `git diff` for uncommitted edits in that file and do not overwrite them.
 2. If the symbol is found at/near the indexed line → proceed.
 3. If it moved → use the new line; silently correct, and note that the index was stale.
 4. If it is GONE (renamed/removed since analysis) → STOP. The plan is built on outdated knowledge. Re-grep the repo for the symbol, and if truly absent, tell the user the index is stale and offer `--update` before continuing.

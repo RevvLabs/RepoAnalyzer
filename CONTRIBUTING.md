@@ -8,6 +8,7 @@ Thanks for your interest in improving **RepoAnalyzer**! Issues and pull requests
 .
 ├── .claude-plugin/
 │   └── marketplace.json          # Marketplace manifest (lists the plugin)
+├── install.sh / install.ps1      # One-line installers
 ├── package.json                  # VS Code extension manifest (Copilot)
 ├── prompts/                      # Copilot slash-style prompt files
 ├── adapters/                     # Copilot instruction adapters
@@ -33,7 +34,7 @@ Build the Copilot package and install it in VS Code:
 
 ```powershell
 npx @vscode/vsce package
-code --install-extension .\repoanalyzer-copilot-2.1.0.vsix
+code --install-extension .\repoanalyzer-copilot-3.0.0.vsix
 ```
 
 The generated VSIX is ignored by Git. Test `/repo-analyze` in Copilot Chat after reloading VS Code.
@@ -55,7 +56,8 @@ Then reload skills (or restart Claude Code) and exercise the commands documented
 - Keep `SKILL.md` and the workflow/reference files focused and token-efficient — brevity is a feature here.
 - Update [CHANGELOG.md](CHANGELOG.md) for any user-facing change.
 - Bump the `version` in both `plugin.json` and `marketplace.json` together, following [SemVer](https://semver.org/).
-- Validate that `marketplace.json` and `plugin.json` remain valid JSON before opening a PR.
+- Bump `package.json` to the same version, then run `python3 scripts/validate.py` before opening a PR.
+- The skill writes only to `repo-knowledge/`. Keep it that way.
 
 ## Reporting issues
 

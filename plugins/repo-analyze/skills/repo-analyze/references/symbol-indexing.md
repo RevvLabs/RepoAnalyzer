@@ -69,7 +69,7 @@ Approximate line numbers (±5 lines) are acceptable. The right file matters more
 </how_to_extract>
 
 <grep_extraction_patterns>
-Use the Grep tool with `-n` (line numbers) and `output_mode: "content"`. These return every declaration's `file:line` across the repo in one pass — no file reading. Adapt to the repo's actual conventions.
+Use the Grep tool with `-n` (line numbers) and `output_mode: "content"`. Always exclude the store (`--glob '!repo-knowledge/**'`). These return every declaration's `file:line` across the repo in one pass — no file reading. Adapt to the repo's actual conventions.
 
 | Language | Definitions (types + functions) | Routes / endpoints |
 |---|---|---|
@@ -137,77 +137,7 @@ User{} — internal/models/user.go:L8
     5. internal/handlers/auth.go — update request/response handling
 ```
 
-**Python (FastAPI) example:**
-```
-User — app/models/user.py:L12           ← SQLAlchemy model
-  used by:
-    app/routers/auth.py — L23(register), L67(login)
-    app/services/auth_service.py — L8(import), L34(create_user)
-    app/schemas/user.py — L5(UserCreate), L18(UserResponse)   ← Pydantic mirrors
-  DB: users table (PostgreSQL via SQLAlchemy)
-  migration: alembic/versions/001_create_users.py
-
-  Change propagation order:
-    1. app/models/user.py:L12 — update SQLAlchemy model
-    2. alembic/versions/ — new Alembic migration
-    3. app/schemas/user.py — update Pydantic schemas
-    4. app/services/auth_service.py — update business logic
-    5. app/routers/auth.py — update endpoint handlers
-```
-
-**TypeScript (Express/Prisma) example:**
-```
-User — prisma/schema.prisma:L14         ← Prisma model
-  used by:
-    src/routes/auth.ts — L18(register handler), L45(login handler)
-    src/services/authService.ts — L12(createUser), L34(findByEmail)
-    src/types/user.ts — L3(UserDTO), L12(CreateUserRequest)
-    src/components/RegisterForm.tsx — L8(form)
-  DB: users table (Prisma → PostgreSQL)
-  migration: prisma/migrations/20240101_create_users/migration.sql
-
-  Change propagation order:
-    1. prisma/schema.prisma:L14 — update model
-    2. npx prisma migrate dev — generate migration
-    3. src/types/user.ts — update DTO types
-    4. src/services/authService.ts — update service
-    5. src/routes/auth.ts — update route handlers
-    6. src/components/ — update UI if field is displayed
-```
-
-**Rust (Axum/sqlx) example:**
-```
-User — src/models/user.rs:L6            ← struct
-  used by:
-    src/handlers/auth.rs — L18(register), L52(login)
-    src/services/auth_service.rs — L8(create_user), L24(find_by_email)
-    src/db/user_queries.rs — L12(insert_user), L28(find_by_email)
-  DB: users table (sqlx → PostgreSQL)
-  migration: migrations/20240101_create_users.sql
-
-  Change propagation order:
-    1. src/models/user.rs:L6 — update struct + impl
-    2. migrations/ — new SQL migration
-    3. src/db/user_queries.rs — update queries
-    4. src/services/auth_service.rs — update business logic
-    5. src/handlers/auth.rs — update handlers
-```
-
-**C example (CLI tool):**
-```
-Config — include/config.h:L12           ← struct declaration
-  defined in: src/config.c:L8
-  used by:
-    src/main.c — L34(parse_args fills Config)
-    src/network.c — L12(cfg.host, cfg.port)
-    src/storage.c — L8(cfg.data_dir)
-
-  Change propagation order:
-    1. include/config.h:L12 — add field to struct
-    2. src/config.c:L8 — add parsing logic
-    3. src/main.c:L34 — pass new field through
-    4. src/network.c or src/storage.c — consume new field
-```
+Same block shape for every language; only paths and keywords differ.
 </cross_reference_format>
 
 <change_propagation_by_project_type>

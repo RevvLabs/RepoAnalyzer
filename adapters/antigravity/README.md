@@ -29,7 +29,7 @@ powershell -ExecutionPolicy Bypass -File .\adapters\antigravity\install.ps1 -Sco
 ```
 
 Restart or start a new Antigravity conversation after installation. Ask the agent to analyze or refresh the
-repository knowledge graph. The skill writes shared graph data to `.claude/repo-knowledge/`.
+repository knowledge graph. The skill writes shared graph data to `repo-knowledge/`.
 
 Antigravity discovers workspace skills from `.agents/skills/` and global skills from
 `~/.gemini/config/skills/`. It also supports the legacy `.agent/skills/` path.

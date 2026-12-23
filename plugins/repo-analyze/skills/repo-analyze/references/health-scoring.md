@@ -14,7 +14,7 @@ Check for: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/` directory, `L
 </documentation_health>
 
 <dependency_health>
-Count total dependencies from manifest. Flag obviously outdated major versions (e.g., React 16 when 19 exists, Node 14 when 22 is LTS, Go 1.18 when 1.22 is current). Flag known vulnerability patterns only if clearly detectable from version numbers.
+Count total dependencies from manifest. Judge currency only from evidence in the repo or a lookup, never from memory alone. Flag obviously outdated major versions (e.g., React 16 when 19 exists, Node 14 when 22 is LTS, Go 1.18 when 1.22 is current). Flag known vulnerability patterns only if clearly detectable from version numbers.
 
 | Score | Criteria |
 |-------|----------|
