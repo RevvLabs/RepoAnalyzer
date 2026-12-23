@@ -49,7 +49,7 @@ You can install the marketplace straight from a local clone:
 ```
 
 Then reload skills (or restart Claude Code) and exercise the commands documented in the
-[README](README.md#command-reference) against a sample repository.
+[README](README.md#-use) against a sample repository.
 
 ## Guidelines
 

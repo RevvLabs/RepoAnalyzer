@@ -4,6 +4,8 @@
 adapters/**
 repoanalyzer-copilot-*.vsix
 CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
 install.sh
 install.ps1
 scripts/**
