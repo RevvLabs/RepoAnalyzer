@@ -9,6 +9,7 @@
   "homepage": "https://github.com/RevvLabs/RepoAnalyzer",
   "repository": "https://github.com/RevvLabs/RepoAnalyzer",
   "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "repository-analysis",
     "codebase-understanding",

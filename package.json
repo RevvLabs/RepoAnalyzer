@@ -4,6 +4,7 @@
   "description": "RepoAnalyzer repository intelligence skill for GitHub Copilot.",
   "version": "3.0.0",
   "publisher": "justnixx",
+  "icon": "assets/icon.png",
   "license": "MIT",
   "homepage": "https://github.com/RevvLabs/RepoAnalyzer",
   "bugs": {

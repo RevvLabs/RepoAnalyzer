@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 28" width="960" height="28" aria-hidden="true">
+<style>.n{animation:w 1.8s ease-in-out infinite}@keyframes w{0%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<path d="M40 14H388M572 14H920" stroke="#3ecf8e" stroke-opacity=".35" stroke-width="1.5"/><circle class="n" style="animation-delay:0.00s" cx="408" cy="14" r="4" fill="#3ecf8e"/><circle class="n" style="animation-delay:0.18s" cx="444" cy="14" r="4" fill="#3ecf8e"/><circle class="n" style="animation-delay:0.36s" cx="480" cy="14" r="4" fill="#3ecf8e"/><circle class="n" style="animation-delay:0.54s" cx="516" cy="14" r="4" fill="#3ecf8e"/><circle class="n" style="animation-delay:0.72s" cx="552" cy="14" r="4" fill="#3ecf8e"/>
+</svg>

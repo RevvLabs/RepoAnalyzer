@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- README reorganised with a features section, full command list and animated section banners.
+- Logo added as the VS Code extension and Claude plugin icon.
 - Redesigned README with animated diagrams and uninstall steps for every target; the VS Code extension ships its own short README.
 
 ## [3.0.0]

@@ -8,7 +8,7 @@ install.sh
 install.ps1
 scripts/**
 README.md
-assets/**
+assets/*.svg
 docs/**
 .gitignore
 CHANGELOG.md
